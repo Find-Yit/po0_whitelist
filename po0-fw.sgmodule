@@ -1,0 +1,14 @@
+#!name=po0 防火墙自动加白(自控版)
+#!desc=cron每10分钟 + 网络切换(network-changed)自动把当前出口IP加入 124.221.69.228 白名单。GET /add，证书有效无需insecure；token经模块参数注入，不外泄。
+#!author=Find-Yit
+#!homepage=https://github.com/Find-Yit/po0_whitelist
+#!arguments=tokens:请在此填入你的pgnfw_令牌
+#!arguments-desc=tokens: penguin防火墙令牌(pgnfw_开头)；多台机器用 | 分隔(勿用逗号)
+
+[Rule]
+# 强制加白请求直连，不走代理，否则服务端认到的是代理出口IP而非你本机
+IP-CIDR,124.221.69.228/32,DIRECT,no-resolve
+
+[Script]
+po0-fw-cron  = type=cron,cronexpr="*/10 * * * *",wake-system=1,timeout=30,script-path=https://raw.githubusercontent.com/Find-Yit/po0_whitelist/main/po0-fw.js,argument=tokens={{{tokens}}}
+po0-fw-event = type=event,event-name=network-changed,timeout=30,script-path=https://raw.githubusercontent.com/Find-Yit/po0_whitelist/main/po0-fw.js,argument=tokens={{{tokens}}}
